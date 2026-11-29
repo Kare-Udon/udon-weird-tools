@@ -16,7 +16,7 @@ const { locale, tool } = Astro.props as {
 
 const toolName = localize(tool.i18n.name, locale);
 const toolDescription = localize(tool.i18n.description, locale);
-const isImageSplitter = tool.slug === 'image-splitter';
+const compactHeading = ['image-splitter', 'photos-to-pdf'].includes(tool.slug);
 ---
 
 <BaseLayout
@@ -29,7 +29,7 @@ const isImageSplitter = tool.slug === 'image-splitter';
 >
   <article class="tool-detail">
     <header class="page-heading">
-      {!isImageSplitter && (
+      {!compactHeading && (
         <div class="tool-card-meta inline-meta">
           <span>{getCategoryLabel(tool.category, locale)}</span>
           <span>{tool.status === 'stable' ? t(locale, 'statusStable') : t(locale, 'statusExperimental')}</span>
@@ -37,8 +37,8 @@ const isImageSplitter = tool.slug === 'image-splitter';
         </div>
       )}
       <h1>{toolName}</h1>
-      {!isImageSplitter && <p>{toolDescription}</p>}
-      {!isImageSplitter && (
+      {!compactHeading && <p>{toolDescription}</p>}
+      {!compactHeading && (
         <div class="tag-row">
           {tool.tags.map((tag) => <span>{tag}</span>)}
         </div>

@@ -14,6 +14,7 @@ import { manifest as unitypackageExtractor } from './unitypackage-extractor/mani
 import { manifest as vrcPhotoMetadata } from './vrc-photo-metadata/manifest';
 import { manifest as xPhotoUploadPreprocessor } from './x-photo-upload-preprocessor/manifest';
 import { manifest as imageSplitter } from './image-splitter/manifest';
+import { manifest as photosToPdf } from './photos-to-pdf/manifest';
 
 export const tools = [
   jsonCleaner,
@@ -28,6 +29,7 @@ export const tools = [
   xPhotoUploadPreprocessor,
   unitypackageExtractor,
   imageSplitter,
+  photosToPdf,
 ] as const satisfies readonly ToolManifest[];
 
 export type ToolSlug = (typeof tools)[number]['slug'];

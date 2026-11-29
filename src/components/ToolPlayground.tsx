@@ -19,6 +19,7 @@ const SpeechToTextTool = lazy(() => import('./SpeechToTextTool'));
 const Base64CodecTool = lazy(() => import('./Base64CodecTool'));
 const XPhotoUploadPreprocessorTool = lazy(() => import('./XPhotoUploadPreprocessorTool'));
 const CodexSessionAnalyzerTool = lazy(() => import('./CodexSessionAnalyzerTool'));
+const PhotosToPdfTool = lazy(() => import('./PhotosToPdfTool'));
 const ImageSplitterTool = lazy(() => import('./ImageSplitterTool'));
 const UnityPackageExtractorTool = lazy(() => import('./UnityPackageExtractorTool'));
 const FAVORITE_RESULTS_ENTRY_ID = 'favorite-results';
@@ -52,6 +53,14 @@ export default function ToolPlayground({ slug, locale }: ToolPlaygroundProps) {
     return (
       <Suspense fallback={<div className="panel muted-panel">{t(locale, 'toolLoading')}</div>}>
         <CodexSessionAnalyzerTool locale={locale} />
+      </Suspense>
+    );
+  }
+
+  if (slug === 'photos-to-pdf') {
+    return (
+      <Suspense fallback={<div className="panel muted-panel">{t(locale, 'toolLoading')}</div>}>
+        <PhotosToPdfTool locale={locale} />
       </Suspense>
     );
   }

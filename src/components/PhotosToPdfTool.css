@@ -1,0 +1,68 @@
+.photo-pdf-tool, .photo-pdf-preview {
+  display: grid;
+  min-width: 0;
+  gap: 1rem;
+}
+
+.photo-pdf-choose {
+  min-height: clamp(11rem, 27vh, 16rem);
+  flex-direction: column;
+  gap: 0.8rem;
+  border: 1px dashed var(--line-strong);
+  background: var(--surface-soft);
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+.photo-pdf-choose:hover, .photo-pdf-choose:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.photo-pdf-layout, .photo-pdf-bar, .photo-pdf-toolbar, .photo-pdf-pager {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.photo-pdf-layout label { display: grid; gap: 0.35rem; color: var(--muted-strong); font-size: 0.88rem; }
+.photo-pdf-layout select { min-width: 8rem; }
+.photo-pdf-bar, .photo-pdf-toolbar { justify-content: space-between; }
+.photo-pdf-preview { gap: 0; border-radius: 6px; overflow: hidden; border: 1px solid var(--line-strong); }
+.photo-pdf-toolbar { padding: 0.35rem 0.65rem; background: #343a43; color: #fff; }
+.photo-pdf-toolbar :is(button, input, select) {
+  width: auto;
+  min-height: 2.3rem;
+  border: 1px solid #68717d;
+  border-radius: 4px;
+  background: #454d58;
+  color: #fff;
+  font: inherit;
+}
+.photo-pdf-toolbar button { min-width: 2.3rem; padding: 0.15rem; font-size: 1.3rem; }
+.photo-pdf-toolbar select { padding: 0.3rem; }
+.photo-pdf-pager { gap: 0.35rem; font-variant-numeric: tabular-nums; }
+.photo-pdf-pager input { width: 3.2rem; padding: 0.25rem; text-align: center; appearance: textfield; }
+.photo-pdf-pager input::-webkit-inner-spin-button { appearance: none; }
+
+.photo-pdf-stage { position: relative; min-width: 0; height: clamp(20rem, 70svh, 52rem); background: #60656d; }
+.photo-pdf-scroll { position: absolute; inset: 0; overflow: auto; }
+.photo-pdf-scroll .pdfViewer { padding: 0.65rem 0; }
+.photo-pdf-scroll .page {
+  /* PDF.js 根据这三个变量计算页面尺寸。 */
+  --total-scale-factor: calc(var(--scale-factor) * var(--user-unit, 1));
+  --scale-round-x: 1px;
+  --scale-round-y: 1px;
+  position: relative;
+  margin: 0 auto 0.65rem;
+  overflow: hidden;
+  background: white;
+  box-shadow: 0 1px 4px #0005;
+}
+.photo-pdf-scroll .page:last-child { margin-bottom: 0; }
+.photo-pdf-scroll .canvasWrapper { width: 100%; height: 100%; overflow: hidden; }
+.photo-pdf-scroll canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+
+.photo-pdf-tool p { margin: 0; overflow-wrap: anywhere; }
+.photo-pdf-tool [role='alert'] { color: var(--danger); }

@@ -45,6 +45,13 @@ test('inspectImageHeader reads JPEG EXIF orientation and nested AVIF ispe dimens
   assert.equal(inspectImageHeader(heic), null);
 });
 
+test('JPEG 的 XMP 段保留先前 EXIF 记录的拍摄方向', () => {
+  const header = createJpegHeader(480, 640, 6);
+  const sof = header.findIndex((byte, i) => byte === 0xff && header[i + 1] === 0xc0);
+  const xmp = Uint8Array.of(0xff, 0xe1, 0, 5, 88, 77, 80);
+  assert.equal(inspectImageHeader(concat([header.subarray(0, sof), xmp, header.subarray(sof)])).orientation, 6);
+});
+
 test('inspectImageHeader rejects animated PNG and animated WebP markers', () => {
   assert.equal(inspectImageHeader(createPngHeader(2, 2, true)).animated, true);
 

@@ -1,5 +1,19 @@
 [
   {
+    "date": "2026-11-29",
+    "items": [
+      {
+        "id": "2026-11-29-photos-to-pdf",
+        "commitSubject": "新增图片转 PDF 工具",
+        "summary": {
+          "en": "Added a tool to combine images into a PDF.",
+          "ja": "複数の画像を PDF にまとめるツールを追加しました。",
+          "zh-CN": "新增图片转 PDF 工具。"
+        }
+      }
+    ]
+  },
+  {
     "date": "2026-09-10",
     "items": [
       {

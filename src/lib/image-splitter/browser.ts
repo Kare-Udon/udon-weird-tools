@@ -655,14 +655,16 @@ function inspectJpeg(bytes: Uint8Array): ImageHeaderInfo {
       width = view.getUint16(3, false);
       break;
     }
-    if (marker === 0xe1) orientation = parseExifOrientation(bytes.subarray(segmentStart, segmentStart + segmentLength));
+    if (marker === 0xe1 && segmentLength >= 6 && readAscii(bytes, segmentStart, 6) === 'Exif\0\0') {
+      orientation = parseExifOrientation(bytes.subarray(segmentStart, segmentStart + segmentLength));
+    }
     offset += length;
   }
   return { format: 'jpeg', width, height, animated: false, orientation };
 }
 
 function parseExifOrientation(bytes: Uint8Array): number {
-  if (bytes.byteLength < 14 || readAscii(bytes, 0, 6) !== 'Exif\0\0') return 1;
+  if (bytes.byteLength < 14) return 1;
   const tiff = 6;
   const littleEndian = readAscii(bytes, tiff, 2) === 'II';
   if (!littleEndian && readAscii(bytes, tiff, 2) !== 'MM') return 1;
