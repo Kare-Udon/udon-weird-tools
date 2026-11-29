@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { Locale } from '@/i18n/config';
 import { t } from '@/i18n/ui';
+import { isAbortError } from '@/lib/image-splitter/errors';
+import { detectSaveCapabilities } from '@/lib/image-splitter/save';
 import type { GenerationRequest, GenerationUpdate } from '@/lib/photos-to-pdf/generate.worker';
 import type { PhotoPaper, PaperOrientation } from '@/tools/photos-to-pdf/run';
 import { photosField, paperField, orientationField } from '@/tools/photos-to-pdf/schema';
@@ -9,17 +11,48 @@ import './PhotosToPdfTool.css';
 
 const PhotoPdfPreview = lazy(() => import('./PhotoPdfPreview'));
 
+type PdfResult = { file: File; url: string };
+
+function PdfExportActions({ result, locale }: { result: PdfResult; locale: Locale }) {
+  const [canShare] = useState(() => detectSaveCapabilities([result.file]).canShareFiles);
+  const [status, setStatus] = useState<'idle' | 'sharing' | 'failed'>('idle');
+
+  async function share() {
+    setStatus('sharing');
+    try {
+      await navigator.share({ files: [result.file] });
+      setStatus('idle');
+    } catch (error) {
+      setStatus(isAbortError(error) ? 'idle' : 'failed');
+    }
+  }
+
+  return <div className="photo-pdf-export">
+    <div className="photo-pdf-export-buttons">
+      <a className="button primary" download={result.file.name} href={result.url}>{copy.download[locale]}</a>
+      {canShare && <button type="button" className="photo-pdf-share" onClick={share} disabled={status === 'sharing'}
+        aria-label={copy.share[locale]} title={copy.share[locale]}>
+        <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 15V3m-4 4 4-4 4 4M7 10H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2" />
+        </svg>
+      </button>}
+    </div>
+    {status === 'failed' && <p role="alert">{copy.shareFailed[locale]}</p>}
+  </div>;
+}
+
 export default function PhotosToPdfTool({ locale }: { locale: Locale }) {
   const input = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<File[]>([]);
   const [paper, setPaper] = useState<PhotoPaper>('original');
   const [orientation, setOrientation] = useState<PaperOrientation>('portrait');
   const [completed, setCompleted] = useState(0);
-  const [url, setUrl] = useState('');
+  const [result, setResult] = useState<PdfResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   function clearResult() {
-    setUrl('');
+    setResult(null);
     setError(null);
     setCompleted(0);
   }
@@ -45,8 +78,10 @@ export default function PhotosToPdfTool({ locale }: { locale: Locale }) {
         if (data.type === 'progress') setCompleted(data.completed);
         if (data.type === 'error') fail(data.filename);
         if (data.type === 'ready') {
-          resultUrl = URL.createObjectURL(data.pdf);
-          setUrl(resultUrl);
+          const name = (files[0].name.replace(/\.[^.]+$/, '') || 'photos') + '.pdf';
+          const file = new File([data.pdf], name, { type: 'application/pdf' });
+          resultUrl = URL.createObjectURL(file);
+          setResult({ file, url: resultUrl });
           worker?.terminate();
         }
       };
@@ -61,8 +96,6 @@ export default function PhotosToPdfTool({ locale }: { locale: Locale }) {
       if (resultUrl) URL.revokeObjectURL(resultUrl);
     };
   }, [files, locale, paper, orientation]);
-
-  const downloadName = (files[0]?.name.replace(/\.[^.]+$/, '') || 'photos') + '.pdf';
 
   return <div className="panel photo-pdf-tool"
     onDragOver={event => event.preventDefault()}
@@ -102,12 +135,12 @@ export default function PhotosToPdfTool({ locale }: { locale: Locale }) {
           <button onClick={() => input.current?.click()}>{copy.replace[locale]}</button>
           <button onClick={() => select([])}>{t(locale, 'toolReset')}</button>
         </div>
-        {url && <a className="button primary" download={downloadName} href={url}>{copy.download[locale]}</a>}
+        {result && <PdfExportActions key={result.url} result={result} locale={locale} />}
       </div>
       {error && <p role="alert">{error}</p>}
-      {!error && !url && <p role="status">{copy.generating[locale]} · {completed} / {files.length}</p>}
-      {url && <Suspense fallback={<p role="status">{t(locale, 'toolLoading')}</p>}>
-        <PhotoPdfPreview key={url} url={url} locale={locale} />
+      {!error && !result && <p role="status">{copy.generating[locale]} · {completed} / {files.length}</p>}
+      {result && <Suspense fallback={<p role="status">{t(locale, 'toolLoading')}</p>}>
+        <PhotoPdfPreview key={result.url} url={result.url} locale={locale} />
       </Suspense>}
     </>}
   </div>;

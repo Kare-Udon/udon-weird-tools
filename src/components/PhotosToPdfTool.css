@@ -29,6 +29,9 @@
 .photo-pdf-layout label { display: grid; gap: 0.35rem; color: var(--muted-strong); font-size: 0.88rem; }
 .photo-pdf-layout select { min-width: 8rem; }
 .photo-pdf-bar, .photo-pdf-toolbar { justify-content: space-between; }
+.photo-pdf-export { margin-inline-start: auto; }
+.photo-pdf-export-buttons { display: flex; align-items: stretch; justify-content: flex-end; gap: 0.35rem; }
+.photo-pdf-share { width: 2.75rem; min-height: 2.75rem; padding: 0; }
 .photo-pdf-preview { gap: 0; border-radius: 6px; overflow: hidden; border: 1px solid var(--line-strong); }
 .photo-pdf-toolbar { padding: 0.35rem 0.65rem; background: #343a43; color: #fff; }
 .photo-pdf-toolbar :is(button, input, select) {

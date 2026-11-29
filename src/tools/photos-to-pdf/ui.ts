@@ -4,6 +4,8 @@ export const copy = {
   replace: { 'zh-CN': '重新选图', en: 'Replace photos', ja: '写真を選び直す' },
   preview: { 'zh-CN': 'PDF 预览', en: 'PDF preview', ja: 'PDF プレビュー' },
   download: { 'zh-CN': '下载 PDF', en: 'Download PDF', ja: 'PDF をダウンロード' },
+  share: { 'zh-CN': '分享 PDF', en: 'Share PDF', ja: 'PDF を共有' },
+  shareFailed: { 'zh-CN': '分享失败，请重试。', en: 'Sharing failed. Try again.', ja: '共有できませんでした。もう一度お試しください。' },
   page: { 'zh-CN': '页码', en: 'Page number', ja: 'ページ番号' },
   zoom: { 'zh-CN': '缩放', en: 'Zoom', ja: 'ズーム' },
   pageFit: { 'zh-CN': '适合整页', en: 'Fit page', ja: 'ページ全体' },

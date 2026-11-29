@@ -105,3 +105,56 @@ for (const device of ['Desktop Chrome', 'iPhone 15']) {
     }
   });
 }
+
+test('iPhone 15 分享当前 PDF，并处理取消、失败和不支持文件分享的情况', { skip: !playwright }, async () => {
+  const browser = await playwright.webkit.launch();
+  try {
+    const page = await browser.newPage({ ...playwright.devices['iPhone 15'], locale: 'zh-CN' });
+    page.setDefaultTimeout(5000);
+    await page.addInitScript(() => {
+      window.pdfShareMode = 'success';
+      Object.defineProperty(navigator, 'canShare', { value: ({ files }) =>
+        window.pdfShareMode !== 'unsupported' && files?.length === 1 && files[0].type === 'application/pdf' });
+      Object.defineProperty(navigator, 'share', { value: async ({ files }) => {
+        window.sharedPdf = files[0];
+        window.shareWasActivated = navigator.userActivation.isActive;
+        if (window.pdfShareMode !== 'success') throw new DOMException('', window.pdfShareMode);
+      } });
+    });
+    await page.goto(address);
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: '选择照片' }).tap();
+    await (await chooser).setFiles({
+      name: '相册.png', mimeType: 'image/png',
+      buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAFElEQVR4nGM0TpvJAANMDEgANwcAPGIBOuO+B0IAAAAASUVORK5CYII=', 'base64'),
+    });
+    const download = page.getByRole('link', { name: '下载 PDF' });
+    const share = page.getByRole('button', { name: '分享 PDF' });
+    await download.waitFor();
+    await share.waitFor();
+    const [left, right] = await Promise.all([download.boundingBox(), share.boundingBox()]);
+    assert.ok(right.x >= left.x + left.width - 1 && Math.abs(right.y + right.height / 2 - left.y - left.height / 2) <= 1);
+    await share.tap();
+    const match = await download.evaluate(async link => {
+      const file = window.sharedPdf;
+      const expected = await (await fetch(link.href)).arrayBuffer();
+      const actual = new Uint8Array(await file.arrayBuffer());
+      return file.name === link.download && file.type === 'application/pdf' && window.shareWasActivated &&
+        expected.byteLength === actual.length && new Uint8Array(expected).every((b, i) => b === actual[i]);
+    });
+    assert.ok(match);
+    await page.evaluate(() => { window.pdfShareMode = 'AbortError'; });
+    await share.tap();
+    assert.equal(await page.getByRole('alert').count(), 0);
+    await page.evaluate(() => { window.pdfShareMode = 'NotAllowedError'; });
+    await share.tap();
+    await page.getByRole('alert').filter({ hasText: '分享失败' }).waitFor();
+    await page.evaluate(() => { window.pdfShareMode = 'unsupported'; });
+    await page.getByRole('combobox', { name: '页面大小' }).selectOption('a4');
+    await download.waitFor();
+    assert.equal(await share.count(), 0);
+    assert.equal(await page.getByRole('alert').count(), 0);
+  } finally {
+    await browser.close();
+  }
+});
