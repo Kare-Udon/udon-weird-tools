@@ -29,4 +29,14 @@ export const orientationField = {
   ],
 } as const satisfies ToolField;
 
-export const inputFields = [photosField, paperField, orientationField];
+export const compressionField = {
+  name: 'compression', type: 'select', defaultValue: 'none',
+  label: { 'zh-CN': '图片压缩', en: 'Image compression', ja: '画像圧縮' },
+  options: [
+    { value: 'none', label: { 'zh-CN': '不压缩', en: 'Off', ja: '圧縮しない' } },
+    { value: 'balanced', label: { 'zh-CN': '均衡', en: 'Balanced', ja: 'バランス' } },
+    { value: 'small', label: { 'zh-CN': '更小文件', en: 'Smaller file', ja: 'サイズ優先' } },
+  ],
+} as const satisfies ToolField;
+
+export const inputFields = [photosField, paperField, orientationField, compressionField];

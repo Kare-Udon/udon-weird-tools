@@ -31,6 +31,7 @@
 .photo-pdf-bar, .photo-pdf-toolbar { justify-content: space-between; }
 .photo-pdf-export { margin-inline-start: auto; }
 .photo-pdf-export-buttons { display: flex; align-items: stretch; justify-content: flex-end; gap: 0.35rem; }
+.photo-pdf-export .photo-pdf-size { margin-top: 0.3rem; text-align: end; font-size: 0.875rem; color: var(--muted-strong); font-variant-numeric: tabular-nums; }
 .photo-pdf-share { width: 2.75rem; min-height: 2.75rem; padding: 0; }
 .photo-pdf-preview { gap: 0; border-radius: 6px; overflow: hidden; border: 1px solid var(--line-strong); }
 .photo-pdf-toolbar { padding: 0.35rem 0.65rem; background: #343a43; color: #fff; }

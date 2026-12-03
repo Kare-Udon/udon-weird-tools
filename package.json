@@ -19,6 +19,7 @@
   "dependencies": {
     "@astrojs/react": "^5.0.4",
     "@huggingface/transformers": "^4.2.0",
+    "@jsquash/jpeg": "^1.6.0",
     "astro": "^6.2.1",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",

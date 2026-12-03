@@ -81,7 +81,8 @@ function toRouteUrl(relativePath) {
 
 function toAssetUrl(relativePath) {
   if (relativePath === 'service-worker.js') return undefined;
-  if (cacheableAssetExtensions.has(extname(relativePath))) {
+  // 预缓存小型 JPEG 编码器，保持大型语音模型按需缓存。
+  if (/^_astro\/mozjpeg_enc[.-][^/]+\.wasm$/.test(relativePath) || cacheableAssetExtensions.has(extname(relativePath))) {
     return `/${relativePath}`;
   }
 

@@ -122,6 +122,7 @@ test('iPhone 15 分享当前 PDF，并处理取消、失败和不支持文件分
       } });
     });
     await page.goto(address);
+    await page.getByRole('button', { name: '选择照片' }).waitFor();
     const chooser = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: '选择照片' }).tap();
     await (await chooser).setFiles({
@@ -158,3 +159,57 @@ test('iPhone 15 分享当前 PDF，并处理取消、失败和不支持文件分
     await browser.close();
   }
 });
+
+for (const device of ['Desktop Chrome', 'iPhone 15']) {
+  test(device + ' 实际 PDF 大小与压缩档位', { skip: !playwright }, async () => {
+    const preset = playwright.devices[device];
+    const browser = await playwright[preset.defaultBrowserType].launch(preset.isMobile ? {} : { channel: 'chrome' });
+    try {
+      const page = await browser.newPage({ ...preset, locale: 'zh-CN' });
+      await page.goto(address);
+      const sample = await page.evaluate(() => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1720;
+        canvas.height = 480;
+        const ctx = canvas.getContext('2d');
+        const data = ctx.createImageData(canvas.width, canvas.height);
+        let seed = 17;
+        for (let i = 0; i < data.data.length; i += 4) {
+          seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+          data.data.set([seed >>> 24, (seed >>> 16) & 255, (seed >>> 8) & 255, 255], i);
+        }
+        ctx.putImageData(data, 0, 0);
+        return canvas.toDataURL('image/jpeg', 0.98).split(',')[1];
+      });
+      const chooser = page.waitForEvent('filechooser');
+      await page.getByRole('button', { name: '选择照片' }).click();
+      await (await chooser).setFiles({ name: '色彩.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(sample, 'base64') });
+      const mode = page.getByRole('combobox', { name: '图片压缩' });
+      async function readResult() {
+        const download = page.waitForEvent('download');
+        await page.getByRole('link', { name: '下载 PDF' }).click();
+        const bytes = await readFile(await (await download).path());
+        const size = page.locator('.photo-pdf-size data');
+        assert.equal(Number(await size.getAttribute('value')), bytes.length);
+        const formatted = bytes.length >= 1e6 ? (bytes.length / 1e6).toFixed(2) + ' MB' : (bytes.length / 1000).toFixed(1) + ' KB';
+        assert.equal(await size.innerText(), formatted);
+        const doc = await PDFDocument.load(bytes);
+        assert.deepEqual(doc.getPages().map(p => p.getSize()), [{ width: 1290, height: 360 }]);
+        return bytes;
+      }
+      assert.equal(await mode.inputValue(), 'none');
+      const original = await readResult();
+      await mode.selectOption('balanced');
+      const balanced = await readResult();
+      await mode.selectOption('small');
+      const small = await readResult();
+      assert.ok(small.length < balanced.length && balanced.length < original.length);
+      await page.locator('.photo-pdf-preview canvas').first().waitFor();
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await mode.selectOption('none');
+      assert.deepEqual(await readResult(), original);
+    } finally {
+      await browser.close();
+    }
+  });
+}
